@@ -1,0 +1,53 @@
+<?php
+session_start();
+require_once 'conexion.php';
+
+$mensaje = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $user_input = $_POST['usuario'] ?? '';
+    $pass_input = $_POST['password'] ?? '';
+
+    if (!empty($user_input) && !empty($pass_input)) {
+        // Consulta para verificar credenciales
+        $stmt = $conexion->prepare("SELECT * FROM usuarios WHERE usuario = :user");
+        $stmt->execute([':user' => $user_input]);
+        $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        // Validación de contraseña (en texto plano o con hash)
+        if ($usuario && $pass_input === $usuario['password']) {
+            $_SESSION['usuario'] = $usuario['usuario'];
+            header("Location: inicio.php");
+            exit;
+        } else {
+            $mensaje = "Usuario o contraseña incorrectos.";
+        }
+    } else {
+        $mensaje = "Por favor, llena todos los campos.";
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Iniciar Sesión</title>
+</head>
+<body>
+    <h2>Login</h2>
+    <?php if (!empty($mensaje)): ?>
+        <p style="color: red;"><?php echo $mensaje; ?></p>
+    <?php endif; ?>
+
+    <form method="POST" action="index.php">
+        <label>Usuario:</label><br>
+        <input type="text" name="usuario" required><br><br>
+        
+        <label>Contraseña:</label><br>
+        <input type="password" name="password" required><br><br>
+        
+        <button type="submit">Ingresar</button>
+    </form>
+</body>
+</html>

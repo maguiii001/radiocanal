@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Programación · TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/index.css">
+</head>
+<body>
+    <div class="topbar">
+    <div class="brand"><div class="brand-dot"></div><div class="brand-text">Control · Programación TV</div></div>
+    <div class="clock mono" id="clock">--:--:--</div>
+    </div>
+
+    <main>
+    <div class="eyebrow mono">// PANEL DE CONTROL</div>
+    <h1>Al aire hoy</h1>
+    <p class="sub">Elegí un monitor para entrar. La programación guarda el cronograma por bloques con archivos, imágenes y links.</p>
+
+    <div class="monitors">
+        <a class="monitor" href="programa1.html">
+        <div class="monitor-head"><span class="tag pgm">PGM 1</span><span class="label">Programación</span></div>
+        <div class="monitor-screen">
+            <p class="big-title">Cronograma</p>
+            <div id="home-schedule-preview"></div>
+        </div>
+        <div class="monitor-foot"><span class="go">Abrir programación</span><span class="arrow">→</span></div>
+        </a>
+
+        <a class="monitor" href="programa2.html">
+        <div class="monitor-head"><span class="tag pvw">PVW 2</span><span class="label">Programa 2</span></div>
+        <div class="monitor-screen">
+            <p class="big-title">Cronograma</p>
+            <div id="home-info-preview"></div>
+        </div>
+        <div class="monitor-foot"><span class="go">Abrir programación</span><span class="arrow">→</span></div>
+        </a>
+    </div>
+    </main>
+
+<script>
+function tickClock(){ document.getElementById('clock').textContent = new Date().toLocaleTimeString('es-AR'); }
+tickClock(); setInterval(tickClock,1000);
+
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+const JSONBIN_MASTER_KEY = '$2a$10$Xiv1oJ9yfMr9lI0X6SGQq.tEcG8c6fBhiORc0TSxyt/UznjgIJbNO';
+const BIN_PROGRAMA1 = '6a7470bef5f4af5e29f280df';
+const BIN_PROGRAMA2 = '6a747134f5f4af5e29f282b4';
+
+async function fetchBin(binId){
+    try{
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${binId}/latest`, {
+        headers: { 'X-Master-Key': JSONBIN_MASTER_KEY }
+    });
+    const data = await res.json();
+    return (data.record && data.record.blocks) || [];
+    }catch(e){
+    console.error('No se pudo cargar bin', binId, e);
+    return [];
+    }
+}
+
+function renderSchedulePreview(elId, blocks){
+    const sorted = [...blocks].sort((a,b)=> (a.start||'').localeCompare(b.start||''));
+    const el = document.getElementById(elId);
+    if(sorted.length===0){
+    el.innerHTML = '<div class="preview-empty">Todavía no hay bloques cargados.</div>';
+    }else{
+    el.innerHTML = sorted.slice(0,4).map(b=>
+        `<div class="preview-line"><span>${escapeHtml(b.title||'Sin título')}</span><span class="t">${b.start||'--:--'}</span></div>`
+    ).join('') + (sorted.length>4 ? `<div class="preview-line"><span>+ ${sorted.length-4} bloques más</span><span></span></div>` : '');
+    }
+}
+
+async function loadPreviews(){
+    const [blocks1, blocks2] = await Promise.all([
+    fetchBin(BIN_PROGRAMA1),
+    fetchBin(BIN_PROGRAMA2)
+    ]);
+    renderSchedulePreview('home-schedule-preview', blocks1);
+    renderSchedulePreview('home-info-preview', blocks2);
+}
+
+loadPreviews();
+setInterval(loadPreviews, 20000);
+</script>
+</body>
+</html>

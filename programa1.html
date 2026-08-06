@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programación · Cronograma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+    :root{
+    --bg:#0B0D10; --panel:#14171C; --panel-2:#1B1F26; --line:#272B32;
+    --text:#ECEEF0; --muted:#8A9099; --accent:#E8362A; --amber:#F2A93B;
+    }
+  *{box-sizing:border-box;}
+    html,body{margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;}
+    .mono{font-family:'IBM Plex Mono',monospace;}
+    .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1px solid var(--line);}
+    .brand{display:flex;align-items:center;gap:10px;}
+    .brand-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+    .brand-text{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;}
+    .clock{color:var(--muted);font-size:13px;}
+    main{padding:40px 32px 80px;max-width:1100px;margin:0 auto;}
+    .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:22px;}
+    .back:hover{color:var(--text);}
+    .view-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:12px;}
+    .view-head h2{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:34px;margin:0;text-transform:uppercase;}
+    .subhead{color:var(--muted);font-size:13px;margin-bottom:26px;}
+    .btn{background:var(--accent);color:#fff;border:none;border-radius:4px;padding:10px 16px;font-family:'Inter',sans-serif;font-weight:600;font-size:13px;cursor:pointer;}
+    .btn:hover{background:#ff4635;}
+    .btn.secondary{background:var(--panel-2);border:1px solid var(--line);color:var(--text);}
+    .btn.secondary:hover{border-color:#444;}
+    .btn.small{padding:6px 10px;font-size:12px;}
+    .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);}
+    .btn.ghost:hover{color:var(--text);border-color:#444;}
+    .block{background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-bottom:18px;overflow:hidden;}
+    .block-head{display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--panel-2);border-bottom:1px solid var(--line);flex-wrap:wrap;}
+    .block-head input[type=text]{flex:1;min-width:160px;}
+    .time-range{width:150px;text-align:center;font-weight:600;color:var(--amber);letter-spacing:.03em;}
+    input[type=text],input[type=url]{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:4px;padding:8px 10px;font-family:'Inter',sans-serif;font-size:13px;}
+    input:focus{outline:1px solid var(--amber);border-color:var(--amber);}
+    .block-body{padding:16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+    @media(max-width:800px){.block-body{grid-template-columns:1fr;}}
+    .slot h4{font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;}
+    .slot ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px;}
+    .slot li{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-size:12px;}
+    .slot li a{color:var(--amber);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;}
+    .slot li a:hover{text-decoration:underline;}
+    .slot li img{width:22px;height:22px;object-fit:cover;border-radius:3px;margin-right:6px;}
+    .slot li .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;}
+    .rm{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;flex-shrink:0;}
+    .rm:hover{color:var(--accent);}
+    .link-row{display:flex;gap:6px;}
+    .link-row input{width:100%;}
+    .file-label{display:inline-block;font-size:12px;color:var(--amber);border:1px dashed var(--line);border-radius:4px;padding:6px 10px;cursor:pointer;text-align:center;}
+    .file-label:hover{border-color:var(--amber);}
+    .file-label input{display:none;}
+    .empty-state{border:1px dashed var(--line);border-radius:6px;padding:40px;text-align:center;color:var(--muted);font-size:14px;}
+</style>
+</head>
+<body>
+    <div class="topbar">
+    <div class="brand"><div class="brand-dot"></div><div class="brand-text">Control · Programación TV</div></div>
+    <div class="clock mono" id="clock">--:--:--</div>
+    </div>
+
+    <main>
+    <a class="back" href="index.html">← Volver al inicio</a>
+    <div class="view-head">
+        <h2>Cronograma</h2>
+    </div>
+    <div class="subhead">Bloques de 07:00 a 08:55 (20 min c/u, último de 15 min) · los archivos subidos se borran automáticamente a las 12 horas</div>
+    <div id="blocks-container"></div>
+    </main>
+
+<script>
+function tickClock(){ document.getElementById('clock').textContent = new Date().toLocaleTimeString('es-AR'); }
+tickClock(); setInterval(tickClock,1000);
+
+const FILE_TTL_MS = 12*60*60*1000; // 12 horas
+let blocks = [];
+
+const FIXED_SLOTS = [
+    ['07:00','07:20'],
+    ['07:20','07:40'],
+    ['07:40','08:00'],
+    ['08:00','08:20'],
+    ['08:20','08:40'],
+    ['08:40','08:55']
+];
+
+const JSONBIN_BIN_ID = '6a7470bef5f4af5e29f280df';
+const JSONBIN_MASTER_KEY = '$2a$10$Xiv1oJ9yfMr9lI0X6SGQq.tEcG8c6fBhiORc0TSxyt/UznjgIJbNO';
+const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+const IMGBB_API_KEY = 'ed21828e00936f634fa1d4a45452e415';
+
+function uid(){ return 'b'+Date.now()+Math.random().toString(16).slice(2,6); }
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeAttr(s){ return (s||'').replace(/"/g,'&quot;'); }
+
+function buildDefaultBlocks(){
+    return FIXED_SLOTS.map(([start,end]) => ({
+    id: uid(), title:'', start, end, files:[], images:[], links:[]
+    }));
+}
+
+async function loadBlocks(){
+    try{
+    const res = await fetch(JSONBIN_URL + '/latest', {
+        headers: { 'X-Master-Key': JSONBIN_MASTER_KEY }
+    });
+    const data = await res.json();
+    const stored = data.record && data.record.blocks;
+    blocks = (stored && stored.length) ? stored : buildDefaultBlocks();
+    }catch(e){
+    console.error('No se pudo cargar desde jsonbin, uso valores por defecto', e);
+    blocks = buildDefaultBlocks();
+    }
+    const changed = cleanupExpiredFiles();
+    if(!changed) renderBlocks();
+}
+
+async function saveBlocks(){
+    try{
+    await fetch(JSONBIN_URL, {
+        method: 'PUT',
+        headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': JSONBIN_MASTER_KEY
+        },
+        body: JSON.stringify({ blocks })
+    });
+    }catch(e){
+    console.error('No se pudo guardar el cronograma', e);
+    alert('No se pudo guardar (revisá tu conexión).');
+    }
+}
+
+function updateBlockField(id, field, value){
+    const b = blocks.find(x=>x.id===id);
+    if(b){ b[field]=value; saveBlocks(); }
+}
+
+async function uploadToImgbb(file){
+    const formData = new FormData();
+    formData.append('image', file);
+    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+    method: 'POST',
+    body: formData
+    });
+    const data = await res.json();
+    if(!data.success) throw new Error('Falló la subida a imgbb');
+    return data.data.url;
+}
+
+async function uploadToCatbox(file){
+    const formData = new FormData();
+    formData.append('reqtype', 'fileupload');
+    formData.append('fileToUpload', file);
+    const res = await fetch('https://catbox.moe/user/api.php', {
+    method: 'POST',
+    body: formData
+    });
+    const url = await res.text();
+    if(!url.startsWith('http')) throw new Error('Falló la subida a catbox');
+    return url.trim();
+}
+
+async function handleFiles(blockId, kind, inputEl){
+    const b = blocks.find(x=>x.id===blockId);
+    if(!b) return;
+    for(const file of inputEl.files){
+    if(file.size > 25*1024*1024){
+        alert(`"${file.name}" pesa más de 25MB y no se puede subir.`);
+        continue;
+    }
+    try{
+        const url = (kind === 'images')
+        ? await uploadToImgbb(file)
+        : await uploadToCatbox(file);
+        b[kind].push({ name:file.name, url, uploadedAt: Date.now() });
+    }catch(e){
+        console.error('Error subiendo archivo', e);
+        alert(`No se pudo subir "${file.name}". Probá de nuevo.`);
+    }
+    }
+    inputEl.value = '';
+    saveBlocks(); renderBlocks();
+}
+
+function openAsset(blockId, kind, index){
+    const b = blocks.find(x=>x.id===blockId);
+    if(!b) return;
+    const asset = b[kind][index];
+    if(!asset) return;
+    window.open(asset.url, '_blank');
+}
+
+function removeAsset(blockId, kind, index){
+    const b = blocks.find(x=>x.id===blockId);
+    if(!b) return;
+    b[kind].splice(index,1);
+    saveBlocks(); renderBlocks();
+}
+
+function addLinkToBlock(blockId){
+    const labelEl = document.getElementById('link-label-'+blockId);
+    const urlEl = document.getElementById('link-url-'+blockId);
+    const label = labelEl.value.trim();
+    let url = urlEl.value.trim();
+    if(!url) return;
+    if(!/^https?:\/\//i.test(url)) url = 'https://'+url;
+    const b = blocks.find(x=>x.id===blockId);
+    b.links.push({ label: label || url, url });
+    labelEl.value=''; urlEl.value='';
+    saveBlocks(); renderBlocks();
+}
+function removeLink(blockId, index){
+    const b = blocks.find(x=>x.id===blockId);
+    b.links.splice(index,1);
+    saveBlocks(); renderBlocks();
+}
+
+function cleanupExpiredFiles(){
+    const now = Date.now();
+    let changed = false;
+    blocks.forEach(b=>{
+    const beforeF = b.files.length, beforeI = b.images.length;
+    b.files = b.files.filter(f => !f.uploadedAt || (now - f.uploadedAt) < FILE_TTL_MS);
+    b.images = b.images.filter(f => !f.uploadedAt || (now - f.uploadedAt) < FILE_TTL_MS);
+    if(b.files.length!==beforeF || b.images.length!==beforeI) changed = true;
+    });
+    if(changed){ saveBlocks(); renderBlocks(); }
+    return changed;
+}
+
+function renderBlocks(){
+    const container = document.getElementById('blocks-container');
+    const sorted = [...blocks].sort((a,b)=> (a.start||'').localeCompare(b.start||''));
+    container.innerHTML = sorted.map(b => `
+    <div class="block">
+        <div class="block-head">
+        <span class="time-range mono">${escapeHtml(b.start)} – ${escapeHtml(b.end)}</span>
+        <input type="text" placeholder="Título del bloque" value="${escapeAttr(b.title)}"
+            onchange="updateBlockField('${b.id}','title',this.value)">
+        </div>
+        <div class="block-body">
+        <div class="slot">
+            <h4>Archivos</h4>
+            <ul>
+            ${b.files.map((f,i)=>`<li><a class="name" href="javascript:void(0)" onclick="openAsset('${b.id}','files',${i})">📄 ${escapeHtml(f.name)}</a><button class="rm" onclick="removeAsset('${b.id}','files',${i})">✕</button></li>`).join('')}
+            </ul>
+            <label class="file-label">+ Subir archivo<input type="file" multiple onchange="handleFiles('${b.id}','files',this)"></label>
+        </div>
+        <div class="slot">
+            <h4>Imágenes</h4>
+            <ul>
+            ${b.images.map((f,i)=>`<li><a class="name" href="javascript:void(0)" onclick="openAsset('${b.id}','images',${i})"><img src="${f.url}">${escapeHtml(f.name)}</a><button class="rm" onclick="removeAsset('${b.id}','images',${i})">✕</button></li>`).join('')}
+            </ul>
+            <label class="file-label">+ Subir imagen<input type="file" accept="image/*" multiple onchange="handleFiles('${b.id}','images',this)"></label>
+        </div>
+        <div class="slot">
+            <h4>Links</h4>
+            <ul>
+            ${b.links.map((l,i)=>`<li><a href="${l.url}" target="_blank" rel="noopener">${escapeHtml(l.label)}</a><button class="rm" onclick="removeLink('${b.id}',${i})">✕</button></li>`).join('')}
+            </ul>
+            <div class="link-row">
+            <input type="text" id="link-label-${b.id}" placeholder="Nombre">
+            <input type="url" id="link-url-${b.id}" placeholder="URL">
+            </div>
+            <button class="btn small secondary" style="margin-top:6px;" onclick="addLinkToBlock('${b.id}')">+ Agregar link</button>
+        </div>
+        </div>
+    </div>
+    `).join('');
+}
+
+loadBlocks();
+setInterval(loadBlocks, 20000);
+</script>
+</body>
+</html>
